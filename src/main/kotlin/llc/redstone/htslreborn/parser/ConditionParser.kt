@@ -3,13 +3,14 @@ package llc.redstone.htslreborn.parser
 import llc.redstone.htslreborn.tokenizer.Comparators
 import llc.redstone.htslreborn.tokenizer.Tokenizer.TokenWithPosition
 import llc.redstone.htslreborn.tokenizer.Tokens
+import llc.redstone.htslreborn.platform.NbtProvider
 import llc.redstone.htslreborn.utils.ErrorUtils.htslCompileError
 import llc.redstone.systemsapi.data.*
 import llc.redstone.systemsapi.data.Condition.*
 import llc.redstone.systemsapi.data.Condition.DamageCause
 import llc.redstone.systemsapi.data.Condition.FishingEnvironment
 import llc.redstone.systemsapi.data.Condition.PortalType
-import net.minecraft.nbt.StringNbtReader
+import net.minecraft.nbt.NbtCompound
 import java.nio.file.Path
 import kotlin.io.path.isDirectory
 import kotlin.io.path.readText
@@ -49,7 +50,7 @@ object ConditionParser {
         "inRegion" to InRegion::class,
     )
 
-    fun createCondition(keyword: String, iterator: Iterator<TokenWithPosition>, path: Path?, inverted: Boolean = false): Condition? {
+    fun createCondition(keyword: String, iterator: Iterator<TokenWithPosition>, path: Path?, nbtProvider: NbtProvider, inverted: Boolean = false): Condition? {
         val clazz = keywords[keyword] ?: return null
 
         val constructor = clazz.primaryConstructor ?: return null
@@ -94,7 +95,7 @@ object ConditionParser {
                     val nbtString = parent.resolve(relativeFileLocation).readText()
 
                     ItemStack(
-                        nbt = StringNbtReader.readCompound(nbtString),
+                        nbt = nbtProvider.parseSnbt(nbtString) as NbtCompound,
                         relativeFileLocation = relativeFileLocation,
                     )
                 }

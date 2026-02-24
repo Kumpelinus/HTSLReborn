@@ -5,6 +5,7 @@ import llc.redstone.htslreborn.HTSLReborn
 import llc.redstone.htslreborn.HTSLReborn.MC
 import llc.redstone.htslreborn.HTSLReborn.importing
 import llc.redstone.htslreborn.HTSLReborn.importingFile
+import llc.redstone.htslreborn.fabric.FabricNbtProvider
 import llc.redstone.htslreborn.parser.Parser
 import llc.redstone.htslreborn.parser.PreProcess
 import llc.redstone.htslreborn.tokenizer.Tokenizer
@@ -34,7 +35,7 @@ object HTSLImporter {
         try {
             var tokens = Tokenizer.tokenize(path)
             tokens = PreProcess.preProcess(tokens)
-            compiledCode = Parser.parse(tokens, path)
+            compiledCode = Parser.parse(tokens, path, FabricNbtProvider)
         } catch (e: Exception) {
             UIErrorToast.report(e)
             e.printStackTrace()

@@ -3,10 +3,12 @@ package llc.redstone.htslreborn.parser
 import llc.redstone.htslreborn.tokenizer.Operators
 import llc.redstone.htslreborn.tokenizer.Tokenizer.TokenWithPosition
 import llc.redstone.htslreborn.tokenizer.Tokens
+import llc.redstone.htslreborn.platform.NbtParseException
+import llc.redstone.htslreborn.platform.NbtProvider
 import llc.redstone.htslreborn.utils.ErrorUtils.htslCompileError
-import llc.redstone.htslreborn.utils.ItemUtils
 import llc.redstone.systemsapi.data.*
 import llc.redstone.systemsapi.data.Action.*
+import net.minecraft.nbt.NbtCompound
 import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
@@ -79,7 +81,7 @@ object ActionParser {
         if (clazz == TeamVariable::class) swapParams("teamName", "variable")
     }
 
-    fun createAction(keyword: String, iterator: ListIterator<TokenWithPosition>, path: Path?): Action? {
+    fun createAction(keyword: String, iterator: ListIterator<TokenWithPosition>, path: Path?, nbtProvider: NbtProvider): Action? {
         //Get the action class
         val clazz = keywords[keyword] ?: return null
 
@@ -133,12 +135,12 @@ object ActionParser {
                         val file = parent.resolve(relativeFileLocation)
                         val nbt = if (file.exists()) {
                             try {
-                                ItemUtils.stringToNbtCompound(relativeFileLocation.replace("\\\"", "\""))
-                            } catch (e: Exception) {
+                                nbtProvider.parseSnbt(relativeFileLocation.replace("\\\"", "\"")) as NbtCompound
+                            } catch (e: NbtParseException) {
                                 error("Failed to parse ItemStack NBT from string or find file at location: $relativeFileLocation")
                             }
                         } else {
-                            ItemUtils.fileToNbtCompound(file)
+                            nbtProvider.readNbtFile(file) as NbtCompound
                         }
 
                         ItemStack(
